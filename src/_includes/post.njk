@@ -1,0 +1,63 @@
+---
+layout: base.njk
+---
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"></span></div>
+      <article class="article-page" aria-label="{{ title }}" data-reader-slug="{{ page.fileSlug }}" data-reader-title="{{ title }}" data-reader-url="{{ page.url }}">
+        <div class="wrap article-wrap">
+          <a class="article-back" href="/#writings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5m6 7-7-7 7-7"/></svg> সব লেখায় ফিরুন</a>
+          <div class="article-tagrow"><span class="tag {{ topic | topicTagClass }}">{{ topic }}</span></div>
+          {% if poster %}<figure class="article-poster"><img src="{{ poster }}" alt="‘{{ title }}’ লেখাটির পোস্টার" /></figure>{% endif %}
+          <div class="reader-bar" aria-label="পড়ার সরঞ্জাম">
+            <button type="button" class="reader-btn" data-reader-bookmark aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="bm-label">সংরক্ষণ</span></button>
+            <span class="reader-notes-count" data-reader-notes-count></span>
+            <span class="reader-size"><button type="button" class="reader-btn" data-reader-size="down" aria-label="লেখা ছোট করুন">A−</button><button type="button" class="reader-btn" data-reader-size="up" aria-label="লেখা বড় করুন">A+</button></span>
+          </div>
+          <div class="article-body">
+            <h2>{{ title }}</h2>
+            {% if subtitle %}<p class="rmeta" style="border-bottom:none; padding-bottom:0; margin-bottom:6px">{{ subtitle }}</p>{% endif %}
+            <p class="rmeta">{{ author }}{% if author_info %} · {{ author_info }}{% endif %} · {{ date | banglaDate }} · বিষয়: {{ topic }} · {{ content | readingTime }}</p>
+            {{ content | safe }}
+          </div>
+                    <div class="share-row" aria-label="লেখাটি শেয়ার করুন">
+            <span class="share-label">শেয়ার করুন:</span>
+            <a class="share-btn" data-share="facebook" href="#" target="_blank" rel="noopener">ফেসবুক</a>
+            <a class="share-btn" data-share="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+            <button type="button" class="share-btn" data-share="copy">লিংক কপি করুন</button>
+            <span class="share-status" role="status" aria-live="polite"></span>
+          </div>
+
+          <section class="comments-section" aria-label="মন্তব্য">
+            <h3>মন্তব্য</h3>
+            {% if comments.repo and comments.repoId and comments.categoryId %}
+            <div class="giscus"></div>
+            <script>
+              (function () {
+                var s = document.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', {{ comments.repo | dump | safe }});
+                s.setAttribute('data-repo-id', {{ comments.repoId | dump | safe }});
+                s.setAttribute('data-category', {{ comments.category | dump | safe }});
+                s.setAttribute('data-category-id', {{ comments.categoryId | dump | safe }});
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'top');
+                s.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+                s.setAttribute('data-lang', 'bn');
+                s.setAttribute('crossorigin', 'anonymous');
+                s.async = true;
+                document.currentScript.parentNode.appendChild(s);
+              })();
+            </script>
+            {% else %}
+            <div class="comments-placeholder">
+              <p>মন্তব্য শীঘ্রই চালু হবে।</p>
+            </div>
+            {% endif %}
+          </section>
+          <div class="article-footer-nav"><a class="article-back" href="/#writings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5m6 7-7-7 7-7"/></svg> সব লেখায় ফিরুন</a></div>
+        </div>
+      </article>
+    </main>

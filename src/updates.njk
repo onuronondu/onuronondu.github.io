@@ -1,0 +1,34 @@
+---
+layout: base.njk
+title: "আপডেট: অনুরণন"
+permalink: /updates/
+---
+    <main>
+      <section class="block" id="updates">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-label">আপডেট</p>
+            <h2>প্রোগ্রাম ও আপডেট</h2>
+          </div>
+          {% if collections.updates.length %}
+          <div class="update-grid">
+            {% for update in collections.updates %}
+            <article class="update-card">
+              {% if update.data.photo %}<a href="{{ update.url }}"><img src="{{ update.data.photo }}" alt="{{ update.data.title }}" loading="lazy" /></a>{% endif %}
+              <div class="update-in">
+                <time datetime="{{ update.date | isoDate }}">{{ update.date | banglaDate }}</time>
+                <h3>{{ update.data.title }}</h3>
+                <p>{{ update.templateContent | striptags | truncate(160) }}</p>
+                <a class="read-btn" href="{{ update.url }}">বিস্তারিত দেখুন
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7"/></svg>
+                </a>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="updates-empty">এখনো কোনো আপডেট প্রকাশিত হয়নি। প্রোগ্রামের ছবি ও ঘোষণা শীঘ্রই এখানে আসবে।</p>
+          {% endif %}
+        </div>
+      </section>
+    </main>

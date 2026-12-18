@@ -1,0 +1,13 @@
+{
+  "name": "onuronon-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "অনুরণন — বিজ্ঞান, দর্শন আর ভাবনার অনুরণন",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.0.0"
+  }
+}

@@ -1,0 +1,29 @@
+---
+layout: base.njk
+---
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"></span></div>
+      <article class="article-page" aria-label="{{ title }}">
+        <div class="wrap article-wrap">
+          <a class="article-back" href="/updates/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5m6 7-7-7 7-7"/></svg> সব আপডেটে ফিরুন</a>
+          <div class="article-body" style="margin-top:28px">
+            <h2>{{ title }}</h2>
+            <p class="rmeta">{{ date | banglaDate }}</p>
+            {% if photo %}<figure class="update-photo"><img src="{{ photo }}" alt="{{ title }}" /></figure>{% endif %}
+            {{ content | safe }}
+            {% if photos %}
+            {% for p in photos %}<figure class="update-photo"><img src="{{ p }}" alt="{{ title }}" loading="lazy" /></figure>
+            {% endfor %}
+            {% endif %}
+          </div>
+                    <div class="share-row" aria-label="লেখাটি শেয়ার করুন">
+            <span class="share-label">শেয়ার করুন:</span>
+            <a class="share-btn" data-share="facebook" href="#" target="_blank" rel="noopener">ফেসবুক</a>
+            <a class="share-btn" data-share="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+            <button type="button" class="share-btn" data-share="copy">লিংক কপি করুন</button>
+            <span class="share-status" role="status" aria-live="polite"></span>
+          </div>
+          <div class="article-footer-nav"><a class="article-back" href="/updates/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5m6 7-7-7 7-7"/></svg> সব আপডেটে ফিরুন</a></div>
+        </div>
+      </article>
+    </main>
