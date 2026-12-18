@@ -103,7 +103,8 @@
   });
 })();
 
-// Newsletter signup: Google Form link if set in data-newsletter-form, otherwise email fallback
+// Newsletter signup (Formspree): AJAX submit to the same endpoint as the
+// join form (src/_data/joinform.json), distinguished by _subject/form_type.
 (function () {
   var form = document.querySelector('.newsletter-form');
   if (!form) return;
@@ -111,22 +112,33 @@
     e.preventDefault();
     var input = form.querySelector('input[type="email"]');
     var status = document.querySelector('.newsletter-status');
+    var btn = form.querySelector('button[type="submit"]');
     var email = input ? input.value.trim() : '';
     if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) {
       if (status) status.textContent = 'সঠিক ইমেইল ঠিকানা দিন।';
       if (input) input.focus();
       return;
     }
-    var formUrl = form.getAttribute('data-newsletter-form');
-    if (formUrl) {
-      window.open(formUrl, '_blank', 'noopener');
-      if (status) status.textContent = 'ফর্মটি নতুন ট্যাবে খুলেছে, সেখানে ইমেইলটি জমা দিন।';
-      return;
-    }
-    var subject = encodeURIComponent('অনুরণন নিউজলেটার সাবস্ক্রিপশন');
-    var body = encodeURIComponent('আমি অনুরণনের নিউজলেটার পেতে চাই।\nআমার ইমেইল: ' + email);
-    window.location.href = 'mailto:onuronondu.bd@gmail.com?subject=' + subject + '&body=' + body;
-    if (status) status.textContent = 'আপনার ইমেইল অ্যাপ খুলছে, সেখান থেকে পাঠিয়ে দিলেই সাবস্ক্রিপশন সম্পন্ন হবে।';
+    var endpoint = form.getAttribute('action') || '';
+    if (!endpoint || endpoint.indexOf('YOUR_FORM_ID') !== -1) endpoint = 'https://formspree.io/f/xrpkalkp';
+    var data = new FormData();
+    data.append('email', email);
+    data.append('form_type', 'newsletter');
+    data.append('_subject', 'অনুরণন নিউজলেটার সাবস্ক্রিপশন');
+    if (btn) btn.disabled = true;
+    fetch(endpoint, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (res.ok) {
+          form.reset();
+          if (status) status.textContent = 'ধন্যবাদ! আপনার ইমেইল ঠিকানা আমাদের কাছে পৌঁছেছে।';
+        } else if (status) {
+          status.textContent = 'দুঃখিত, জমা দেওয়া যায়নি। সরাসরি ইমেইল করুন: onuronondu.bd@gmail.com';
+        }
+      })
+      .catch(function () {
+        if (status) status.textContent = 'দুঃখিত, জমা দেওয়া যায়নি। সরাসরি ইমেইল করুন: onuronondu.bd@gmail.com';
+      })
+      .then(function () { if (btn) btn.disabled = false; });
   });
 })();
 
@@ -411,8 +423,8 @@
   renderHome();
 })();
 
-// Join form (Formspree): AJAX submit when a real endpoint is set in
-// src/_data/joinform.json; until then, falls back to composing an email.
+// Join form (Formspree): AJAX submit to the endpoint in
+// src/_data/joinform.json (fallback below keeps this file self-contained).
 (function () {
   var form = document.querySelector('.join-in-form');
   if (!form) return;
@@ -429,21 +441,8 @@
     if (!form.checkValidity()) { form.reportValidity(); return; }
     var endpoint = form.getAttribute('action') || '';
     var data = new FormData(form);
-    if (endpoint.indexOf('YOUR_FORM_ID') !== -1) {
-      var lines = [];
-      var labels = { name: 'নাম', institution: 'প্রতিষ্ঠান / জায়গা', whatsapp: 'WhatsApp নম্বর', email: 'ইমেইল', comment: 'মন্তব্য' };
-      Object.keys(labels).forEach(function (k) {
-        var v = (data.get(k) || '').toString().trim();
-        if (v) lines.push(labels[k] + ': ' + v);
-      });
-      var acts = data.getAll('activities');
-      if (acts.length) lines.push('কার্যক্রম: ' + acts.join(', '));
-      var subject = encodeURIComponent('অনুরণনে যুক্ত হওয়ার আগ্রহ');
-      var body = encodeURIComponent(lines.join('\n'));
-      window.location.href = 'mailto:onuronondu.bd@gmail.com?subject=' + subject + '&body=' + body;
-      show('আপনার ইমেইল অ্যাপ খুলছে, সেখান থেকে পাঠিয়ে দিলেই তথ্য পৌঁছে যাবে।', true);
-      return;
-    }
+    if (!endpoint || endpoint.indexOf('YOUR_FORM_ID') !== -1) endpoint = 'https://formspree.io/f/xrpkalkp';
+    if (!data.get('form_type')) data.append('form_type', 'join');
     if (btn) btn.disabled = true;
     fetch(endpoint, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
       .then(function (res) {
