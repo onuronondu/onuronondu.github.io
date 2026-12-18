@@ -103,42 +103,40 @@
   });
 })();
 
-// Newsletter signup (Formspree): AJAX submit to the same endpoint as the
-// join form (src/_data/joinform.json), distinguished by _subject/form_type.
+// Newsletter signup (Buttondown): standard HTML form POST to the embed
+// endpoint (Buttondown docs: do not use fetch, so CAPTCHA/validation
+// responses can be completed). Opens in a new tab; subscriber confirms
+// via the confirmation email Buttondown sends.
 (function () {
   var form = document.querySelector('.newsletter-form');
   if (!form) return;
+  form.setAttribute('action', 'https://buttondown.com/api/emails/embed-subscribe/onuronondu');
+  form.setAttribute('method', 'post');
+  form.setAttribute('target', '_blank');
+  form.classList.add('embeddable-buttondown-form');
+  // Drop hidden fields left over from the old Formspree wiring on the live page.
+  ['form_type', '_subject', '_gotcha'].forEach(function (name) {
+    var old = form.querySelector('input[name="' + name + '"]');
+    if (old) old.remove();
+  });
+  if (!form.querySelector('input[name="embed"]')) {
+    var embed = document.createElement('input');
+    embed.type = 'hidden';
+    embed.name = 'embed';
+    embed.value = '1';
+    form.appendChild(embed);
+  }
   form.addEventListener('submit', function (e) {
-    e.preventDefault();
     var input = form.querySelector('input[type="email"]');
     var status = document.querySelector('.newsletter-status');
-    var btn = form.querySelector('button[type="submit"]');
     var email = input ? input.value.trim() : '';
     if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) {
+      e.preventDefault();
       if (status) status.textContent = 'সঠিক ইমেইল ঠিকানা দিন।';
       if (input) input.focus();
       return;
     }
-    var endpoint = form.getAttribute('action') || '';
-    if (!endpoint || endpoint.indexOf('YOUR_FORM_ID') !== -1) endpoint = 'https://formspree.io/f/xrpkalkp';
-    var data = new FormData();
-    data.append('email', email);
-    data.append('form_type', 'newsletter');
-    data.append('_subject', 'অনুরণন নিউজলেটার সাবস্ক্রিপশন');
-    if (btn) btn.disabled = true;
-    fetch(endpoint, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
-      .then(function (res) {
-        if (res.ok) {
-          form.reset();
-          if (status) status.textContent = 'ধন্যবাদ! আপনার ইমেইল ঠিকানা আমাদের কাছে পৌঁছেছে।';
-        } else if (status) {
-          status.textContent = 'দুঃখিত, জমা দেওয়া যায়নি। সরাসরি ইমেইল করুন: onuronondu.bd@gmail.com';
-        }
-      })
-      .catch(function () {
-        if (status) status.textContent = 'দুঃখিত, জমা দেওয়া যায়নি। সরাসরি ইমেইল করুন: onuronondu.bd@gmail.com';
-      })
-      .then(function () { if (btn) btn.disabled = false; });
+    if (status) status.textContent = 'ধন্যবাদ! নতুন tab-এ Buttondown খুলবে। ইমেইলে confirmation এলে confirm করুন।';
   });
 })();
 
